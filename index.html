@@ -1,0 +1,849 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Курс — MLBB Mythic Edition</title>
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <style>
+    * {
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+    html, body {
+      margin: 0;
+      padding: 0;
+      overflow: hidden;
+      overscroll-behavior: none;
+    }
+    body {
+      background:
+        radial-gradient(ellipse at 50% -12%, rgba(34, 211, 238, 0.22) 0%, transparent 46%),
+        radial-gradient(ellipse at 88% 92%, rgba(245, 197, 66, 0.16) 0%, transparent 45%),
+        linear-gradient(rgba(34, 211, 238, 0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(34, 211, 238, 0.03) 1px, transparent 1px),
+        linear-gradient(180deg, #050812 0%, #0a1023 50%, #050711 100%);
+      background-size: auto, auto, 24px 24px, 24px 24px, auto;
+      color: #eef4ff;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+    .app-shell {
+      position: fixed;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      left: 0;
+      overflow: hidden;
+    }
+    .scroll-area {
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+    }
+    .scroll-area::-webkit-scrollbar {
+      display: none;
+    }
+    .hud-cut {
+      clip-path: polygon(11px 0, 100% 0, 100% calc(100% - 11px), calc(100% - 11px) 100%, 0 100%, 0 11px);
+    }
+    .hud-cut-sm {
+      clip-path: polygon(7px 0, 100% 0, 100% calc(100% - 7px), calc(100% - 7px) 100%, 0 100%, 0 7px);
+    }
+    @keyframes mythicShimmer {
+      0% { transform: translateX(-120%); }
+      50%, 100% { transform: translateX(220%); }
+    }
+    .hero-mlbb {
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(135deg, rgba(245, 197, 66, 0.2) 0%, rgba(15, 23, 42, 0.96) 42%, rgba(14, 116, 144, 0.32) 100%);
+      border: 1.5px solid #f5c542;
+      box-shadow:
+        0 0 24px rgba(245, 197, 66, 0.22),
+        inset 0 0 18px rgba(34, 211, 238, 0.14);
+    }
+    .hero-mlbb::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      width: 45%;
+      background: linear-gradient(90deg, transparent, rgba(254, 240, 138, 0.14), transparent);
+      animation: mythicShimmer 4.8s ease-in-out infinite;
+      pointer-events: none;
+    }
+    .panel-mlbb {
+      background: linear-gradient(180deg, rgba(16, 25, 50, 0.92) 0%, rgba(9, 14, 30, 0.95) 100%);
+      border: 1px solid rgba(56, 189, 248, 0.28);
+    }
+    .chip-mlbb {
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      color: #bae6fd;
+      transition: transform 0.1s ease, border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
+    }
+    .chip-mlbb:active, .chip-active {
+      border-color: #f5c542;
+      color: #fde047;
+      background: rgba(245, 197, 66, 0.16);
+    }
+    .row-mlbb {
+      background: linear-gradient(90deg, rgba(16, 25, 50, 0.92) 0%, rgba(10, 16, 34, 0.92) 100%);
+      border: 1px solid rgba(56, 189, 248, 0.22);
+      transition: transform 0.1s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .row-mlbb:active {
+      transform: scale(0.985);
+      border-color: #22d3ee;
+      box-shadow: 0 0 12px rgba(34, 211, 238, 0.28);
+    }
+    .dock-mlbb {
+      background: linear-gradient(180deg, rgba(13, 20, 42, 0.96) 0%, rgba(6, 9, 20, 0.98) 100%);
+      border: 1px solid rgba(245, 197, 66, 0.4);
+      box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(34, 211, 238, 0.28);
+    }
+    .key-mlbb {
+      background: linear-gradient(180deg, #182346 0%, #0d142b 100%);
+      border: 1px solid rgba(100, 149, 237, 0.3);
+      color: #f1f5ff;
+      box-shadow: 0 3px 0 #040710, inset 0 1px 0 rgba(255, 255, 255, 0.09);
+      transition: transform 0.07s ease, box-shadow 0.07s ease, border-color 0.12s ease;
+    }
+    .key-mlbb:active {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 #040710;
+      border-color: #22d3ee;
+    }
+    .key-op {
+      background: linear-gradient(180deg, rgba(14, 116, 144, 0.6) 0%, rgba(12, 74, 110, 0.78) 100%);
+      border: 1px solid rgba(34, 211, 238, 0.6);
+      color: #67e8f9;
+      box-shadow: 0 3px 0 #052233, 0 0 12px rgba(34, 211, 238, 0.18);
+    }
+    .key-op:active {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 #052233;
+    }
+    .key-clear {
+      background: linear-gradient(180deg, rgba(190, 18, 60, 0.65) 0%, rgba(127, 29, 29, 0.8) 100%);
+      border: 1px solid rgba(251, 113, 133, 0.6);
+      color: #ffe4e6;
+      box-shadow: 0 3px 0 #3f0e1a;
+    }
+    .key-clear:active {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 #3f0e1a;
+    }
+    .key-eq {
+      background: linear-gradient(180deg, #fef08a 0%, #eab308 45%, #b45309 100%);
+      border: 1px solid #fef9c3;
+      color: #140f02;
+      box-shadow:
+        0 3px 0 #713f12,
+        0 0 20px rgba(245, 197, 66, 0.48),
+        inset 0 1px 0 rgba(255, 255, 255, 0.72);
+    }
+    .key-eq:active {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 #713f12, 0 0 12px rgba(245, 197, 66, 0.4);
+    }
+    .tab-btn {
+      color: #94a3b8;
+      border-bottom: 2px solid transparent;
+      transition: color 0.15s ease, border-color 0.15s ease;
+    }
+    .tab-active {
+      color: #fde047;
+      border-bottom-color: #f5c542;
+      text-shadow: 0 0 10px rgba(245, 197, 66, 0.45);
+    }
+    .num-glow {
+      font-variant-numeric: tabular-nums;
+      text-shadow: 0 0 14px rgba(245, 197, 66, 0.4);
+    }
+  </style>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <link rel="apple-touch-icon" href="./icon.svg" />
+  <meta name="theme-color" content="#050812" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Курс" />
+</head>
+<body class="antialiased m-0 p-0">
+  <div class="app-shell max-w-md mx-auto flex flex-col px-3 pt-2.5 pb-2.5 gap-2">
+    <!-- Fixed Top Header -->
+    <header class="flex items-center justify-between gap-2 px-0.5 shrink-0">
+      <div class="flex items-center gap-2 min-w-0">
+        <div class="hud-cut-sm px-2.5 py-1 bg-[#101830] border border-[#22d3ee]/50 flex items-center gap-1.5">
+          <span class="w-1.5 h-1.5 rounded-full bg-[#22d3ee] shadow-[0_0_8px_#22d3ee]"></span>
+          <span id="statusText" class="text-xs font-extrabold uppercase tracking-wider text-[#e0f2fe]">ЦБ РУз</span>
+        </div>
+        <span class="text-xs font-bold uppercase tracking-widest text-[#94a3b8]">22 ДЕК</span>
+      </div>
+
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button id="refreshBtn" type="button" title="Обновить курсы"
+          class="key-mlbb hud-cut-sm w-8 h-8 flex items-center justify-center text-sm font-bold text-[#67e8f9]">
+          ↻
+        </button>
+        <button id="manageBtn" type="button"
+          class="key-eq hud-cut-sm h-8 px-3 text-xs font-black uppercase tracking-wider">
+          + Валюты
+        </button>
+      </div>
+    </header>
+
+    <!-- Fixed Navigation Tabs -->
+    <nav class="grid grid-cols-3 border-b border-[#22d3ee]/20 shrink-0">
+      <button data-tab="converter" type="button" class="tab-btn tab-active py-1.5 text-xs font-black uppercase tracking-wider">Конвертер</button>
+      <button data-tab="chart" type="button" class="tab-btn py-1.5 text-xs font-black uppercase tracking-wider">График</button>
+      <button data-tab="banks" type="button" class="tab-btn py-1.5 text-xs font-black uppercase tracking-wider">Банки</button>
+    </nav>
+
+    <!-- TAB 1: CONVERTER -->
+    <div id="tab-converter" class="flex-1 min-h-0 flex flex-col gap-2">
+      <!-- Fixed Hero Active Currency -->
+      <div id="heroContainer" class="shrink-0"></div>
+
+      <!-- Fixed Quick Presets -->
+      <div class="flex items-center gap-1.5 overflow-x-auto shrink-0 scroll-area">
+        <button data-preset="100" type="button" class="chip-mlbb hud-cut-sm shrink-0 px-2.5 py-1 text-xs font-extrabold tabular-nums">100</button>
+        <button data-preset="500" type="button" class="chip-mlbb hud-cut-sm shrink-0 px-2.5 py-1 text-xs font-extrabold tabular-nums">500</button>
+        <button data-preset="1000" type="button" class="chip-mlbb hud-cut-sm shrink-0 px-2.5 py-1 text-xs font-extrabold tabular-nums">1K</button>
+        <button data-preset="10000" type="button" class="chip-mlbb hud-cut-sm shrink-0 px-2.5 py-1 text-xs font-extrabold tabular-nums">10K</button>
+        <button data-preset="100000" type="button" class="chip-mlbb hud-cut-sm shrink-0 px-2.5 py-1 text-xs font-extrabold tabular-nums">100K</button>
+        <button data-preset="1000000" type="button" class="chip-mlbb hud-cut-sm shrink-0 px-2.5 py-1 text-xs font-extrabold tabular-nums">1M</button>
+      </div>
+
+      <!-- ONLY THIS LIST SCROLLS -->
+      <div id="currencyList" class="flex-1 min-h-0 overflow-y-auto scroll-area flex flex-col gap-1.5 pr-0.5"></div>
+
+      <!-- Fixed Gaming Keypad Dock -->
+      <section class="dock-mlbb hud-cut p-2 shrink-0 space-y-1.5">
+        <div class="flex items-center justify-between px-2.5 py-1 rounded bg-[#040712] border border-[#22d3ee]/30 min-h-[22px]">
+          <span id="rateHint" class="text-xs font-semibold tabular-nums text-[#93c5fd] truncate"></span>
+          <span id="exprHint" class="text-xs font-bold font-mono text-[#fde047] truncate"></span>
+        </div>
+
+        <div class="grid grid-cols-4 gap-1.5">
+          <button data-key="C" type="button" class="key-clear hud-cut-sm h-10 text-sm font-black tracking-wider">C</button>
+          <button data-key="BACK" type="button" class="key-mlbb hud-cut-sm h-10 text-base font-bold">⌫</button>
+          <button data-key="/" type="button" class="key-op hud-cut-sm h-10 text-xl font-bold">÷</button>
+          <button data-key="*" type="button" class="key-op hud-cut-sm h-10 text-xl font-bold">×</button>
+
+          <button data-key="7" type="button" class="key-mlbb hud-cut-sm h-10 text-lg font-bold">7</button>
+          <button data-key="8" type="button" class="key-mlbb hud-cut-sm h-10 text-lg font-bold">8</button>
+          <button data-key="9" type="button" class="key-mlbb hud-cut-sm h-10 text-lg font-bold">9</button>
+          <button data-key="-" type="button" class="key-op hud-cut-sm h-10 text-xl font-bold">−</button>
+
+          <button data-key="4" type="button" class="key-mlbb hud-cut-sm h-10 text-lg font-bold">4</button>
+          <button data-key="5" type="button" class="key-mlbb hud-cut-sm h-10 text-lg font-bold">5</button>
+          <button data-key="6" type="button" class="key-mlbb hud-cut-sm h-10 text-lg font-bold">6</button>
+          <button data-key="+" type="button" class="key-op hud-cut-sm h-10 text-xl font-bold">+</button>
+
+          <button data-key="1" type="button" class="key-mlbb hud-cut-sm h-10 text-lg font-bold">1</button>
+          <button data-key="2" type="button" class="key-mlbb hud-cut-sm h-10 text-lg font-bold">2</button>
+          <button data-key="3" type="button" class="key-mlbb hud-cut-sm h-10 text-lg font-bold">3</button>
+          <button data-key="=" type="button" class="key-eq hud-cut-sm row-span-2 h-full text-2xl font-black">=</button>
+
+          <button data-key="0" type="button" class="key-mlbb hud-cut-sm h-10 text-lg font-bold">0</button>
+          <button data-key="000" type="button" class="key-mlbb hud-cut-sm h-10 text-xs font-extrabold tracking-wider text-[#facc15]">000</button>
+          <button data-key="." type="button" class="key-mlbb hud-cut-sm h-10 text-xl font-bold">.</button>
+        </div>
+      </section>
+    </div>
+
+    <!-- TAB 2: CHART -->
+    <div id="tab-chart" class="hidden flex-1 min-h-0 flex flex-col gap-2.5 overflow-y-auto scroll-area">
+      <div id="chartCurrencyBar" class="flex items-center gap-1.5 overflow-x-auto shrink-0 scroll-area"></div>
+      <div class="panel-mlbb hud-cut p-3.5 space-y-3 shrink-0">
+        <div class="flex items-start justify-between gap-2">
+          <div>
+            <div id="chartTitle" class="text-sm font-black uppercase tracking-wider text-[#fde047]">USD / UZS</div>
+            <div id="chartCurrent" class="num-glow text-2xl font-black tabular-nums text-white mt-0.5">12 910</div>
+          </div>
+          <div class="flex items-center gap-1">
+            <button data-range="7" type="button" class="range-btn chip-mlbb chip-active hud-cut-sm px-2.5 py-1 text-xs font-bold">7Д</button>
+            <button data-range="30" type="button" class="range-btn chip-mlbb hud-cut-sm px-2.5 py-1 text-xs font-bold">30Д</button>
+          </div>
+        </div>
+        <div id="chartSvgWrap" class="w-full h-44"></div>
+        <div id="chartStats" class="grid grid-cols-3 gap-2 pt-1 border-t border-[#22d3ee]/20 text-center"></div>
+      </div>
+      <div class="panel-mlbb hud-cut-sm p-3 text-xs text-[#94a3b8] leading-relaxed">
+        Динамика официального курса ЦБ РУз к суму. При подключении живого архива график будет автоматически подгружать свежие данные каждый день.
+      </div>
+    </div>
+
+    <!-- TAB 3: BANKS -->
+    <div id="tab-banks" class="hidden flex-1 min-h-0 flex flex-col gap-2 overflow-hidden">
+      <div class="flex items-center justify-between px-1 shrink-0">
+        <span class="text-xs font-bold uppercase tracking-wider text-[#94a3b8]">Банки РУз • 1 USD</span>
+        <span class="text-xs font-bold text-[#34d399]">Зелёный = выгоднее</span>
+      </div>
+      <div class="grid grid-cols-[1fr_auto_auto] gap-3 px-3 text-[11px] font-bold uppercase tracking-wider text-[#64748b] shrink-0">
+        <span>Банк</span>
+        <span class="w-16 text-right">Покупка</span>
+        <span class="w-16 text-right">Продажа</span>
+      </div>
+      <div id="banksList" class="flex-1 min-h-0 overflow-y-auto scroll-area flex flex-col gap-1.5 pr-0.5"></div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast"
+    class="fixed top-4 left-1/2 -translate-x-1/2 px-4 py-2 hud-cut-sm text-xs font-bold uppercase tracking-wider bg-[#0b132b] text-[#fde047] border border-[#f5c542] shadow-[0_0_20px_rgba(245,197,66,0.4)] opacity-0 pointer-events-none transition-opacity duration-200 z-50">
+    Скопировано
+  </div>
+
+  <!-- Manage Currencies Modal -->
+  <div id="modalOverlay"
+    class="fixed inset-0 bg-[#02050c]/82 backdrop-blur-sm hidden items-end sm:items-center justify-center z-40 p-0 sm:p-4">
+    <div class="dock-mlbb hud-cut w-full max-w-md max-h-[78vh] flex flex-col overflow-hidden">
+      <div class="flex items-center justify-between px-4 py-3 border-b border-[#22d3ee]/25">
+        <div>
+          <h2 class="text-sm font-black uppercase tracking-wider text-[#facc15]">Выбор валют</h2>
+          <p class="text-xs text-[#94a3b8]">Отметь активные слоты</p>
+        </div>
+        <button id="closeModalBtn" type="button"
+          class="key-eq hud-cut-sm text-xs font-black uppercase tracking-wider px-3 py-1.5">
+          Готово
+        </button>
+      </div>
+      <div class="p-3 border-b border-[#22d3ee]/20">
+        <input id="searchInput" type="text" placeholder="Поиск: EUR, рубль, тенге..."
+          class="w-full px-3.5 py-2 rounded bg-[#050814] border border-[#22d3ee]/35 text-sm text-[#eef4ff] placeholder-[#64748b] focus:outline-none focus:border-[#f5c542]" />
+      </div>
+      <div id="modalList" class="overflow-y-auto p-2 space-y-1"></div>
+    </div>
+  </div>
+
+  <script>
+    const DEFAULT_CURRENCIES = [
+      { code: "UZS", name: "Узбекский сум", flag: "🇺🇿", rate: 1, diff: 0, spark: [1, 1, 1, 1, 1, 1, 1] },
+      { code: "USD", name: "Доллар США", flag: "🇺🇸", rate: 12071.14, diff: -47.53, spark: [12140, 12132, 12155, 12128, 12110, 12118.67, 12071.14] },
+      { code: "EUR", name: "Евро", flag: "🇪🇺", rate: 12923.36, diff: -59.37, spark: [13015, 12998, 13022, 12990, 12975, 12982.73, 12923.36] },
+      { code: "RUB", name: "Российский рубль", flag: "🇷🇺", rate: 145.39, diff: -0.35, spark: [146.4, 146.1, 146.25, 145.9, 145.8, 145.74, 145.39] },
+      { code: "KZT", name: "Казахстанский тенге", flag: "🇰🇿", rate: 26.00, diff: -0.12, spark: [26.28, 26.22, 26.25, 26.18, 26.15, 26.12, 26.00] },
+      { code: "CNY", name: "Китайский юань", flag: "🇨🇳", rate: 1800.48, diff: -7.22, spark: [1814, 1811, 1815, 1809, 1806, 1807.70, 1800.48] },
+      { code: "GBP", name: "Фунт стерлингов", flag: "🇬🇧", rate: 15437.78, diff: -66.85, spark: [15540, 15520, 15555, 15510, 15495, 15504.63, 15437.78] },
+      { code: "TRY", name: "Турецкая лира", flag: "🇹🇷", rate: 234.65, diff: -1.04, spark: [236.8, 236.4, 236.2, 235.9, 235.5, 235.69, 234.65] },
+      { code: "AED", name: "Дирхам ОАЭ", flag: "🇦🇪", rate: 3286.63, diff: -12.67, spark: [3308, 3304, 3310, 3301, 3297, 3299.30, 3286.63] },
+      { code: "KRW", name: "Южнокорейская вона", flag: "🇰🇷", rate: 9.06, diff: 0.06, spark: [8.94, 8.96, 8.95, 8.99, 9.01, 9.00, 9.06] },
+      { code: "JPY", name: "Японская иена", flag: "🇯🇵", rate: 74.73, diff: -0.30, spark: [75.35, 75.20, 75.28, 75.10, 74.98, 75.03, 74.73] },
+      { code: "CHF", name: "Швейцарский франк", flag: "🇨🇭", rate: 13930.92, diff: -37.12, spark: [14010, 13995, 14002, 13980, 13965, 13968.04, 13930.92] },
+      { code: "KGS", name: "Кыргызский сом", flag: "🇰🇬", rate: 137.99, diff: -0.55, spark: [139.0, 138.8, 138.9, 138.6, 138.4, 138.54, 137.99] },
+      { code: "TJS", name: "Таджикский сомони", flag: "🇹🇯", rate: 1303.58, diff: -6.55, spark: [1314, 1312, 1315, 1310, 1309, 1310.13, 1303.58] }
+    ];
+
+    const BANKS = [
+      { name: "Kapitalbank", buy: 12050, sell: 12110 },
+      { name: "Ipak Yuli Bank", buy: 12040, sell: 12100 },
+      { name: "NBU", buy: 12025, sell: 12115 },
+      { name: "Hamkorbank", buy: 12030, sell: 12105 },
+      { name: "SQB", buy: 12020, sell: 12125 },
+      { name: "TBC Bank", buy: 12035, sell: 12110 },
+      { name: "Anorbank", buy: 12045, sell: 12120 }
+    ];
+
+    const DEFAULT_ACTIVE = ["USD", "UZS", "EUR", "RUB", "KZT", "CNY"];
+
+    let currencies = JSON.parse(JSON.stringify(DEFAULT_CURRENCIES));
+    let activeCodes = loadState("fx7_active_codes", DEFAULT_ACTIVE);
+    let baseCode = loadState("fx7_base_code", "USD");
+    let expr = loadState("fx7_expr", "100");
+    let currentTab = "converter";
+    let chartCode = "USD";
+    let chartRange = 7;
+
+    if (!activeCodes.includes(baseCode)) baseCode = activeCodes[0];
+
+    const heroContainer = document.getElementById("heroContainer");
+    const currencyList = document.getElementById("currencyList");
+    const statusText = document.getElementById("statusText");
+    const exprHint = document.getElementById("exprHint");
+    const rateHint = document.getElementById("rateHint");
+    const toast = document.getElementById("toast");
+    const modalOverlay = document.getElementById("modalOverlay");
+    const modalList = document.getElementById("modalList");
+    const searchInput = document.getElementById("searchInput");
+
+    let toastTimer = null;
+
+    function loadState(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw !== null ? JSON.parse(raw) : fallback;
+      } catch {
+        return fallback;
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem("fx7_active_codes", JSON.stringify(activeCodes));
+        localStorage.setItem("fx7_base_code", JSON.stringify(baseCode));
+        localStorage.setItem("fx7_expr", JSON.stringify(expr));
+      } catch {}
+    }
+
+    function showToast(text) {
+      toast.textContent = text;
+      toast.classList.remove("opacity-0");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.add("opacity-0"), 1400);
+    }
+
+    function getCurrency(code) {
+      return currencies.find(c => c.code === code) || currencies[0];
+    }
+
+    function safeEval(raw) {
+      if (!raw) return 0;
+      const cleaned = raw.replace(/[^\d+\-*/.]/g, "").replace(/[+\-*/.]+$/, "");
+      if (!cleaned) return 0;
+      try {
+        const result = Function(`"use strict"; return (${cleaned});`)();
+        return isFinite(result) ? result : 0;
+      } catch {
+        return 0;
+      }
+    }
+
+    function formatValue(val, code) {
+      if (!isFinite(val)) return "0";
+      const abs = Math.abs(val);
+      let maxDigits = 2;
+      if (code === "UZS" || code === "KRW" || code === "JPY") {
+        maxDigits = abs < 10 ? 2 : 0;
+      } else if (abs > 0 && abs < 0.01) {
+        maxDigits = 4;
+      }
+      return val.toLocaleString("ru-RU", {
+        minimumFractionDigits: 0,
+        maximumFractionDigits: maxDigits
+      });
+    }
+
+    function prettyExpr(raw) {
+      return raw.replace(/\*/g, "×").replace(/\//g, "÷").replace(/-/g, "−");
+    }
+
+    function makeSparkline(points, isUp, isFlat) {
+      const w = 42;
+      const h = 16;
+      const min = Math.min(...points);
+      const max = Math.max(...points);
+      const span = max - min || 1;
+      const coords = points.map((p, i) => {
+        const x = (i / (points.length - 1)) * w;
+        const y = isFlat ? h / 2 : h - 2 - ((p - min) / span) * (h - 4);
+        return `${x.toFixed(1)},${y.toFixed(1)}`;
+      }).join(" ");
+      const stroke = isFlat ? "#64748b" : isUp ? "#34d399" : "#fb7185";
+      return `
+        <svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" class="overflow-visible shrink-0">
+          <polyline fill="none" stroke="${stroke}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" points="${coords}" />
+        </svg>
+      `;
+    }
+
+    function renderConverter() {
+      const base = getCurrency(baseCode);
+      const numericAmount = safeEval(expr);
+      const valueInUZS = numericAmount * base.rate;
+      const hasOperator = /[+\-*/]/.test(expr.replace(/^-/, ""));
+
+      const displayHero = hasOperator
+        ? prettyExpr(expr)
+        : (expr === "" ? "0" : formatValue(numericAmount, baseCode));
+      const copyHeroVal = formatValue(numericAmount, baseCode);
+
+      const refCode = baseCode === "UZS" ? "USD" : "UZS";
+      const refCurr = getCurrency(refCode);
+      rateHint.textContent = `1 ${base.code} = ${formatValue(base.rate / refCurr.rate, refCode)} ${refCode}`;
+      exprHint.textContent = hasOperator ? `= ${copyHeroVal}` : "MYTHIC ACTIVE";
+
+      heroContainer.innerHTML = `
+        <div class="hero-mlbb hud-cut px-4 py-2.5">
+          <div class="relative z-10 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <div class="w-10 h-10 rounded-full bg-[#090f21] border-2 border-[#f5c542] shadow-[0_0_14px_rgba(245,197,66,0.4)] flex items-center justify-center text-2xl shrink-0">
+                ${base.flag}
+              </div>
+              <div class="min-w-0 leading-tight">
+                <div class="flex items-center gap-1.5">
+                  <span class="text-base font-black tracking-wider text-[#fde047]">${base.code}</span>
+                  ${base.code !== "UZS"
+                    ? `<span class="px-1.5 py-0.5 rounded text-[11px] font-bold tabular-nums bg-[#22d3ee]/15 text-[#67e8f9] border border-[#22d3ee]/40">${base.diff > 0 ? "+" : ""}${base.diff.toFixed(1)}</span>`
+                    : ""}
+                </div>
+                <div class="text-xs text-[#cbd5e1] truncate">${base.name}</div>
+              </div>
+            </div>
+            <button id="heroCopyBtn" type="button" title="Нажми, чтобы скопировать"
+              class="text-right active:scale-95 transition">
+              <div class="num-glow font-black text-3xl leading-none text-white hover:text-[#fde047]">
+                ${displayHero}
+              </div>
+              <div class="text-[10px] font-bold uppercase tracking-widest text-[#fde047]/80 mt-0.5">
+                тап — копия
+              </div>
+            </button>
+          </div>
+        </div>
+      `;
+
+      document.getElementById("heroCopyBtn").addEventListener("click", async () => {
+        try {
+          await navigator.clipboard.writeText(`${copyHeroVal} ${base.code}`);
+          showToast(`Скопировано: ${copyHeroVal} ${base.code}`);
+        } catch {
+          showToast(`${copyHeroVal} ${base.code}`);
+        }
+      });
+
+      const others = activeCodes.filter(c => c !== baseCode);
+      currencyList.innerHTML = others.map(code => {
+        const c = getCurrency(code);
+        const converted = valueInUZS / c.rate;
+        const formatted = formatValue(converted, code);
+        const isUp = c.diff > 0;
+        const isFlat = c.diff === 0;
+        const spark = makeSparkline(c.spark, isUp, isFlat);
+        const deltaColor = isFlat
+          ? "text-[#64748b]"
+          : isUp
+            ? "text-[#34d399]"
+            : "text-[#fb7185]";
+
+        return `
+          <div data-select="${c.code}"
+            class="row-mlbb hud-cut-sm flex items-center justify-between gap-2.5 px-3 py-2 cursor-pointer shrink-0">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <div class="w-9 h-9 rounded-full bg-[#090f21] border border-[#22d3ee]/40 flex items-center justify-center text-xl shrink-0">
+                ${c.flag}
+              </div>
+              <div class="min-w-0 leading-tight">
+                <div class="flex items-center gap-1.5">
+                  <span class="text-sm font-extrabold tracking-wider text-[#f1f5ff]">${c.code}</span>
+                  ${!isFlat ? `<span class="text-xs font-bold tabular-nums ${deltaColor}">${isUp ? "+" : ""}${c.diff.toFixed(1)}</span>` : ""}
+                </div>
+                <div class="text-xs text-[#94a3b8] truncate">${c.name}</div>
+              </div>
+            </div>
+            <div class="flex items-center gap-2.5 shrink-0">
+              ${spark}
+              <div class="text-right font-extrabold text-lg tabular-nums text-[#e0f2fe] min-w-[74px]">
+                ${formatted}
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      currencyList.querySelectorAll("[data-select]").forEach(row => {
+        row.addEventListener("click", () => {
+          const next = row.getAttribute("data-select");
+          const currentUZS = safeEval(expr) * getCurrency(baseCode).rate;
+          baseCode = next;
+          const nextVal = currentUZS / getCurrency(next).rate;
+          expr = nextVal === 0 ? "0" : String(Math.round(nextVal * 100) / 100);
+          renderConverter();
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("./sw.js").catch(() => {});
+    }
+
+          saveState();
+        });
+      });
+    }
+
+    function renderChart() {
+      const selectable = currencies.filter(c => c.code !== "UZS" && activeCodes.includes(c.code));
+      if (!selectable.some(c => c.code === chartCode)) {
+        chartCode = selectable[0] ? selectable[0].code : "USD";
+      }
+      const c = getCurrency(chartCode);
+
+      document.getElementById("chartCurrencyBar").innerHTML = selectable.map(item => `
+        <button data-chart-code="${item.code}" type="button"
+          class="chip-mlbb hud-cut-sm shrink-0 px-3 py-1 text-xs font-extrabold flex items-center gap-1.5 ${item.code === chartCode ? "chip-active" : ""}">
+          <span>${item.flag}</span><span>${item.code}</span>
+        </button>
+      `).join("");
+
+      document.querySelectorAll("[data-chart-code]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          chartCode = btn.getAttribute("data-chart-code");
+          renderChart();
+        });
+      });
+
+      document.querySelectorAll(".range-btn").forEach(btn => {
+        btn.classList.toggle("chip-active", parseInt(btn.getAttribute("data-range"), 10) === chartRange);
+      });
+
+      const basePoints = c.spark;
+      let series = basePoints.slice();
+      if (chartRange === 30) {
+        const expanded = [];
+        for (let i = 0; i < 30; i++) {
+          const t = (i / 29) * (basePoints.length - 1);
+          const idx = Math.floor(t);
+          const frac = t - idx;
+          const v1 = basePoints[idx];
+          const v2 = basePoints[Math.min(idx + 1, basePoints.length - 1)];
+          const wave = Math.sin(i * 1.15) * (Math.abs(v2 - v1) * 0.25);
+          expanded.push(v1 + (v2 - v1) * frac + wave);
+        }
+        expanded[expanded.length - 1] = c.rate;
+        series = expanded;
+      }
+
+      const min = Math.min(...series);
+      const max = Math.max(...series);
+      const avg = series.reduce((a, b) => a + b, 0) / series.length;
+      const span = max - min || 1;
+      const w = 320;
+      const h = 150;
+      const pad = 12;
+
+      const coords = series.map((v, i) => {
+        const x = pad + (i / (series.length - 1)) * (w - pad * 2);
+        const y = h - pad - ((v - min) / span) * (h - pad * 2);
+        return [x, y];
+      });
+
+      const linePath = coords.map((p, i) => `${i === 0 ? "M" : "L"}${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(" ");
+      const areaPath = `${linePath} L${coords[coords.length - 1][0].toFixed(1)},${h - pad} L${coords[0][0].toFixed(1)},${h - pad} Z`;
+      const isUp = series[series.length - 1] >= series[0];
+      const stroke = isUp ? "#34d399" : "#fb7185";
+      const last = coords[coords.length - 1];
+
+      document.getElementById("chartTitle").textContent = `${c.flag} ${c.code} / UZS`;
+      document.getElementById("chartCurrent").textContent = formatValue(c.rate, "UZS");
+
+      document.getElementById("chartSvgWrap").innerHTML = `
+        <svg viewBox="0 0 ${w} ${h}" class="w-full h-full overflow-visible">
+          <defs>
+            <linearGradient id="areaGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="${stroke}" stop-opacity="0.35" />
+              <stop offset="100%" stop-color="${stroke}" stop-opacity="0.0" />
+            </linearGradient>
+          </defs>
+          <line x1="${pad}" y1="${pad}" x2="${w - pad}" y2="${pad}" stroke="rgba(148,163,184,0.16)" stroke-dasharray="3 3" />
+          <line x1="${pad}" y1="${h / 2}" x2="${w - pad}" y2="${h / 2}" stroke="rgba(148,163,184,0.16)" stroke-dasharray="3 3" />
+          <line x1="${pad}" y1="${h - pad}" x2="${w - pad}" y2="${h - pad}" stroke="rgba(148,163,184,0.16)" />
+          <path d="${areaPath}" fill="url(#areaGrad)" />
+          <path d="${linePath}" fill="none" stroke="${stroke}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+          <circle cx="${last[0]}" cy="${last[1]}" r="4.5" fill="${stroke}" stroke="#050812" stroke-width="2" />
+        </svg>
+      `;
+
+      document.getElementById("chartStats").innerHTML = `
+        <div>
+          <div class="text-[10px] font-bold uppercase text-[#64748b]">Мин</div>
+          <div class="text-xs font-extrabold tabular-nums text-[#fb7185]">${formatValue(min, "UZS")}</div>
+        </div>
+        <div>
+          <div class="text-[10px] font-bold uppercase text-[#64748b]">Средний</div>
+          <div class="text-xs font-extrabold tabular-nums text-[#e0f2fe]">${formatValue(avg, "UZS")}</div>
+        </div>
+        <div>
+          <div class="text-[10px] font-bold uppercase text-[#64748b]">Макс</div>
+          <div class="text-xs font-extrabold tabular-nums text-[#34d399]">${formatValue(max, "UZS")}</div>
+        </div>
+      `;
+    }
+
+    function renderBanks() {
+      const bestBuy = Math.max(...BANKS.map(b => b.buy));
+      const bestSell = Math.min(...BANKS.map(b => b.sell));
+
+      document.getElementById("banksList").innerHTML = BANKS.map(b => `
+        <div class="row-mlbb hud-cut-sm grid grid-cols-[1fr_auto_auto] items-center gap-3 px-3 py-2.5 shrink-0">
+          <div class="min-w-0">
+            <div class="text-sm font-extrabold text-[#f1f5ff] truncate">${b.name}</div>
+            <div class="text-[11px] text-[#64748b]">Спред: ${b.sell - b.buy} сум</div>
+          </div>
+          <div class="w-16 text-right font-extrabold tabular-nums text-sm ${b.buy === bestBuy ? "text-[#34d399]" : "text-[#e0f2fe]"}">
+            ${b.buy.toLocaleString("ru-RU")}
+          </div>
+          <div class="w-16 text-right font-extrabold tabular-nums text-sm ${b.sell === bestSell ? "text-[#fde047]" : "text-[#e0f2fe]"}">
+            ${b.sell.toLocaleString("ru-RU")}
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function switchTab(tab) {
+      currentTab = tab;
+      ["converter", "chart", "banks"].forEach(name => {
+        document.getElementById(`tab-${name}`).classList.toggle("hidden", name !== tab);
+      });
+      document.querySelectorAll(".tab-btn").forEach(btn => {
+        btn.classList.toggle("tab-active", btn.getAttribute("data-tab") === tab);
+      });
+      if (tab === "chart") renderChart();
+      if (tab === "banks") renderBanks();
+    }
+
+    function handleKey(key) {
+      if (key === "C") {
+        expr = "0";
+      } else if (key === "BACK") {
+        expr = expr.length > 1 ? expr.slice(0, -1) : "0";
+      } else if (key === "=") {
+        const res = safeEval(expr);
+        expr = String(Math.round(res * 10000) / 10000);
+      } else if (["+", "-", "*", "/"].includes(key)) {
+        if (/[+\-*/]$/.test(expr)) {
+          expr = expr.slice(0, -1) + key;
+        } else {
+          expr += key;
+        }
+      } else if (key === ".") {
+        const lastNum = expr.split(/[+\-*/]/).pop();
+        if (!lastNum.includes(".")) expr += ".";
+      } else {
+        if (expr === "0") {
+          expr = key === "000" ? "0" : key;
+        } else if (expr.length < 18) {
+          expr += key;
+        }
+      }
+      renderConverter();
+      saveState();
+    }
+
+    function renderModalList(query = "") {
+      const q = query.trim().toLowerCase();
+      const filtered = currencies.filter(c =>
+        c.code.toLowerCase().includes(q) || c.name.toLowerCase().includes(q)
+      );
+
+      modalList.innerHTML = filtered.map(c => {
+        const checked = activeCodes.includes(c.code);
+        return `
+          <label class="flex items-center justify-between gap-3 px-3 py-2 rounded hover:bg-[#162040] cursor-pointer transition">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <div class="w-8 h-8 rounded-full bg-[#090f21] border border-[#22d3ee]/40 flex items-center justify-center text-lg shrink-0">
+                ${c.flag}
+              </div>
+              <div class="min-w-0 leading-tight">
+                <div class="text-sm font-bold text-[#f1f5ff]">${c.code}</div>
+                <div class="text-xs text-[#94a3b8] truncate">${c.name}</div>
+              </div>
+            </div>
+            <input type="checkbox" data-toggle-code="${c.code}" ${checked ? "checked" : ""}
+              class="w-4 h-4 accent-[#f5c542] cursor-pointer" />
+          </label>
+        `;
+      }).join("");
+
+      modalList.querySelectorAll("[data-toggle-code]").forEach(cb => {
+        cb.addEventListener("change", () => {
+          const code = cb.getAttribute("data-toggle-code");
+          if (cb.checked) {
+            if (!activeCodes.includes(code)) activeCodes.push(code);
+          } else {
+            if (activeCodes.length <= 2) {
+              cb.checked = true;
+              showToast("Оставь хотя бы 2 валюты");
+              return;
+            }
+            activeCodes = activeCodes.filter(x => x !== code);
+            if (baseCode === code) baseCode = activeCodes[0];
+          }
+          renderConverter();
+          saveState();
+        });
+      });
+    }
+
+    async function tryRefreshCBU() {
+      const btn = document.getElementById("refreshBtn");
+      btn.textContent = "…";
+      btn.disabled = true;
+      try {
+        const res = await fetch("https://cbu.uz/ru/arkhiv-kursov-valyut/json/");
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        const data = await res.json();
+        const byCode = {};
+        data.forEach(item => {
+          byCode[item.Ccy] = {
+            rate: parseFloat(item.Rate) / (parseFloat(item.Nominal) || 1),
+            diff: parseFloat(item.Diff) || 0,
+            date: item.Date
+          };
+        });
+        let latestDate = "";
+        currencies.forEach(c => {
+          if (c.code !== "UZS" && byCode[c.code]) {
+            c.rate = byCode[c.code].rate;
+            c.diff = byCode[c.code].diff;
+            if (!latestDate && byCode[c.code].date) latestDate = byCode[c.code].date;
+          }
+        });
+        statusText.textContent = `ЦБ РУз`;
+        renderConverter();
+        if (currentTab === "chart") renderChart();
+        showToast(`Обновлено: ${latestDate || "сегодня"}`);
+      } catch {
+        showToast("Демо-курсы (сеть превью ограничена)");
+      } finally {
+        btn.textContent = "↻";
+        btn.disabled = false;
+      }
+    }
+
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => switchTab(btn.getAttribute("data-tab")));
+    });
+
+    document.querySelectorAll(".range-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        chartRange = parseInt(btn.getAttribute("data-range"), 10);
+        renderChart();
+      });
+    });
+
+    document.querySelectorAll("[data-key]").forEach(btn => {
+      btn.addEventListener("click", () => handleKey(btn.getAttribute("data-key")));
+    });
+
+    document.querySelectorAll("[data-preset]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        expr = btn.getAttribute("data-preset");
+        renderConverter();
+        saveState();
+      });
+    });
+
+    document.getElementById("refreshBtn").addEventListener("click", tryRefreshCBU);
+
+    document.getElementById("manageBtn").addEventListener("click", () => {
+      searchInput.value = "";
+      renderModalList("");
+      modalOverlay.classList.remove("hidden");
+      modalOverlay.classList.add("flex");
+    });
+
+    document.getElementById("closeModalBtn").addEventListener("click", () => {
+      modalOverlay.classList.add("hidden");
+      modalOverlay.classList.remove("flex");
+    });
+
+    modalOverlay.addEventListener("click", (e) => {
+      if (e.target === modalOverlay) {
+        modalOverlay.classList.add("hidden");
+        modalOverlay.classList.remove("flex");
+      }
+    });
+
+    searchInput.addEventListener("input", () => renderModalList(searchInput.value));
+
+    renderConverter();
+  </script>
+</body>
+</html>
